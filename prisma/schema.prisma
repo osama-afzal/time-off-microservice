@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Balance {
+  id String @id @default(uuid())
+  employeeId String
+  locationId String
+  availableDays Int
+  reservedDays Int @default(0)
+  version Int @default(1)
+  lastSyncedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([employeeId, locationId])
+}
+
+model TimeOffRequest {
+  id String @id @default(uuid())
+  employeeId String
+  locationId String
+  daysRequested Int
+  startDate DateTime
+  endDate DateTime
+  status RequestStatus
+  idempotencyKey String? @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  FAILED
+  CANCELLED
+}
+
+model SyncEvent {
+  id String @id @default(uuid())
+  externalId String @unique
+  type SyncEventType
+  employeeId String
+  locationId String
+  availableDays Int
+  eventTimestamp DateTime
+  processedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+}
+
+enum SyncEventType {
+  REALTIME
+  BATCH
+}
